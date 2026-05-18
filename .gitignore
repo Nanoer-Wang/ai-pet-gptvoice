@@ -1,0 +1,23 @@
+# 运行时数据
+data/
+AI宠物_data/
+.env
+!env.example
+
+# 打包输出
+dist/
+build/
+*.spec
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

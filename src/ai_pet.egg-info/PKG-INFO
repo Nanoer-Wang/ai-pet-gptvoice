@@ -1,0 +1,22 @@
+Metadata-Version: 2.4
+Name: ai-pet
+Version: 0.1.0
+Summary: 桌面 AI 宠物 — 基于 LangChain + LangGraph
+Requires-Python: >=3.10
+Requires-Dist: langchain>=1.0.0
+Requires-Dist: langchain-core>=1.0.0
+Requires-Dist: langchain-openai>=1.0.0
+Requires-Dist: langgraph>=1.0.0
+Requires-Dist: openai>=1.0.0
+Requires-Dist: tiktoken>=0.5.0
+Requires-Dist: customtkinter>=5.2.0
+Requires-Dist: Pillow>=10.0.0
+Requires-Dist: python-dotenv>=1.0.0
+Requires-Dist: requests>=2.31.0
+Requires-Dist: pydantic>=2.0.0
+Requires-Dist: SpeechRecognition>=3.10.0
+Requires-Dist: pyttsx3>=2.90
+Requires-Dist: PyAudio>=0.2.14
+Requires-Dist: tkinterdnd2>=0.4.0
+Requires-Dist: edge-tts>=6.1.0
+Requires-Dist: pygame>=2.5.0
