@@ -20,8 +20,8 @@ from pathlib import Path
 import customtkinter as ctk
 
 
-DEFAULT_API_BASE = "https://api.deepseek.com/v1"
-DEFAULT_MODEL_NAME = "deepseek-v4-flash"
+DEFAULT_API_BASE = "https://api.deepseek.com"
+DEFAULT_MODEL_NAME = "deepseek-flash"
 DEFAULT_PET_NAME = "小宠"
 
 
@@ -40,38 +40,7 @@ def _get_env_path() -> Path:
     return data_dir / ".env"
 
 
-def _read_env_file(path: Path) -> dict[str, str]:
-    """读取简单 KEY=VALUE 格式的 .env，保留已有语音等配置。"""
-    values: dict[str, str] = {}
-    if not path.exists():
-        return values
-
-    for raw_line in path.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        values[key.strip()] = value.strip()
-    return values
-
-
-def _write_env_file(path: Path, values: dict[str, str]) -> None:
-    """写回 .env。把核心配置放在前面，其余配置继续保留。"""
-    ordered_keys = ["OPENAI_API_KEY", "OPENAI_API_BASE", "LLM_MODEL_NAME", "PET_NAME"]
-    lines: list[str] = []
-
-    for key in ordered_keys:
-        if key in values:
-            lines.append(f"{key}={values[key]}")
-
-    extra_keys = sorted(k for k in values if k not in ordered_keys)
-    if extra_keys:
-        lines.append("")
-        lines.append("# 其他高级配置 / 语音配置")
-        for key in extra_keys:
-            lines.append(f"{key}={values[key]}")
-
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+from src.voice_profile import read_env_file as _read_env_file, write_env_file
 
 
 def save_env(
@@ -96,10 +65,10 @@ def save_env(
     values["LLM_MODEL_NAME"] = model_name or DEFAULT_MODEL_NAME
     values["PET_NAME"] = pet_name or DEFAULT_PET_NAME
 
-    _write_env_file(env_path, values)
+    write_env_file(values, env_path)
 
-    for key, value in values.items():
-        os.environ[key] = value
+    for key in ("OPENAI_API_KEY", "OPENAI_API_BASE", "LLM_MODEL_NAME", "PET_NAME"):
+        os.environ[key] = values[key]
 
 
 def _make_labeled_entry(

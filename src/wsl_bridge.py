@@ -69,13 +69,20 @@ def decode_bytes(data: bytes) -> str:
         except Exception:
             pass
 
-    for enc in ("utf-8", "gbk", "mbcs"):
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return sanitize_text(data.decode("gbk", errors="replace"))
+    # Legacy Windows diagnostics can also be valid UTF-8. Prefer Chinese only
+    # for ambiguous runs of non-ASCII Latin symbols, never for normal WSL stdout.
+    if re.search(r"[\u0080-\u024f]{2,}", text) and not re.search(r"[\u4e00-\u9fff]", text):
         try:
-            return sanitize_text(data.decode(enc, errors="ignore"))
-        except Exception:
-            continue
-
-    return sanitize_text(data.decode(errors="ignore"))
+            legacy = data.decode("gbk")
+            if re.search(r"[\u4e00-\u9fff]{2,}", legacy):
+                text = legacy
+        except UnicodeDecodeError:
+            pass
+    return sanitize_text(text)
 
 
 def is_dangerous_command(command: str) -> bool:

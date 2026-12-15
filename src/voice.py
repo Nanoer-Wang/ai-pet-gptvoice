@@ -29,6 +29,9 @@ class VoiceService:
         self.on_state_change = on_state_change or (lambda running: None)
         self._running = False
         self._paused = False
+        self._session = 0
+        self._audio_epoch = 0
+        self._playing = False
         self._thread: threading.Thread | None = None
         self._tts_lock = threading.Lock()
         self._state_lock = threading.Lock()
@@ -42,16 +45,18 @@ class VoiceService:
     @property
     def paused(self) -> bool:
         with self._state_lock:
-            return self._paused
+            return self._paused or self._playing
 
     def start(self) -> bool:
         with self._state_lock:
             if self._running:
                 return True
+            self._session += 1
+            session = self._session
             self._running = True
             self._paused = False
         self.on_state_change(True)
-        self._thread = threading.Thread(target=self._listen_loop, daemon=True)
+        self._thread = threading.Thread(target=self._listen_loop, args=(session,), daemon=True)
         self._thread.start()
         return True
 
@@ -60,6 +65,7 @@ class VoiceService:
         with self._state_lock:
             if self._running:
                 changed = True
+            self._session += 1
             self._running = False
             self._paused = False
         if changed:
@@ -81,12 +87,23 @@ class VoiceService:
     def speak(self, text: str, on_done: Callable[[], None] | None = None, cute: bool = True) -> None:
         threading.Thread(target=self._speak_sync, args=(text, on_done, cute), daemon=True).start()
 
-    def _listen_loop(self) -> None:
+    def _listen_loop(self, session=None) -> None:
+        if session is None:
+            session = self._session
+        try:
+            self._listen(session)
+        except Exception as exc:
+            if session == self._session:
+                self.stop()
+                self.on_status(f"语音初始化失败：{type(exc).__name__}")
+
+    def _listen(self, session) -> None:
         try:
             import speech_recognition as sr
         except Exception as exc:
             self.on_status(f"语音识别不可用：请先安装 SpeechRecognition / PyAudio（{type(exc).__name__}）")
-            self.stop()
+            if session == self._session:
+                self.stop()
             return
 
         recognizer = sr.Recognizer()
@@ -103,7 +120,8 @@ class VoiceService:
             microphone = sr.Microphone(device_index=int(mic_index_env)) if mic_index_env else sr.Microphone()
         except Exception as exc:
             self.on_status(f"没有检测到可用麦克风或 PyAudio 未正确安装：{type(exc).__name__}")
-            self.stop()
+            if session == self._session:
+                self.stop()
             return
 
         try:
@@ -112,13 +130,15 @@ class VoiceService:
                 recognizer.adjust_for_ambient_noise(source, duration=float(os.getenv("VOICE_CALIBRATE_SECONDS", "1.2")))
         except Exception as exc:
             self.on_status(f"麦克风初始化失败：{type(exc).__name__}")
-            self.stop()
+            if session == self._session:
+                self.stop()
             return
 
         timeout = float(os.getenv("VOICE_LISTEN_TIMEOUT", "6"))
         phrase_time_limit = float(os.getenv("VOICE_PHRASE_TIME_LIMIT", "9"))
         self.on_status("语音交互中：请直接说话")
-        while self.running:
+        while self.running and session == self._session:
+            epoch = self._audio_epoch
             if self.paused:
                 time.sleep(0.08)
                 continue
@@ -128,7 +148,7 @@ class VoiceService:
                     self.on_status("正在听你说话…")
                     audio = recognizer.listen(source, timeout=timeout, phrase_time_limit=phrase_time_limit)
 
-                if self.paused or not self.running:
+                if self.paused or not self.running or session != self._session or epoch != self._audio_epoch:
                     continue
 
                 engine_name = os.getenv("VOICE_STT_ENGINE", "auto").strip().lower()
@@ -137,6 +157,8 @@ class VoiceService:
                 else:
                     self.on_status("正在识别语音…")
                 text = self._recognize(recognizer, audio, sr).strip()
+                if self.paused or not self.running or session != self._session or epoch != self._audio_epoch:
+                    continue
                 if self._is_noise_text(text):
                     self.on_status("听到了声音，但不像一句有效的话")
                     continue
@@ -226,6 +248,9 @@ class VoiceService:
                 on_done()
             return
         with self._tts_lock:
+            with self._state_lock:
+                self._playing = True
+                self._audio_epoch += 1
             try:
                 self.on_status("宠物正在说话…")
                 engine = os.getenv("VOICE_TTS_ENGINE", "edge").lower().strip()
@@ -239,6 +264,9 @@ class VoiceService:
                 # GPT-SoVITS 依赖本地服务；Edge TTS 依赖网络。失败时按顺序兜底，保证宠物不会哑掉。
                 self._speak_with_fallbacks(speech_text, cute=cute, original_exc=exc)
             finally:
+                with self._state_lock:
+                    self._playing = False
+                    self._audio_epoch += 1
                 if on_done:
                     on_done()
 

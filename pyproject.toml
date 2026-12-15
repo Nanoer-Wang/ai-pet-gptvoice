@@ -21,7 +21,15 @@ dependencies = [
     "tkinterdnd2>=0.4.0",
     "edge-tts>=6.1.0",
     "pygame>=2.5.0",
+    "cryptography>=43",
+    "pywebview>=6.0; sys_platform == 'win32'",
 ]
 
 [project.scripts]
-ai-pet = "src.main:main"
+ai-pet = "src.desktop:main"
+
+[tool.setuptools]
+packages = ["src", "src.ui", "src.models"]
+
+[tool.setuptools.package-data]
+src = ["garden/*"]

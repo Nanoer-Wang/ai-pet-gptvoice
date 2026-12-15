@@ -2,7 +2,11 @@
 data/
 AI宠物_data/
 .env
-!env.example
+!.env.example
+*.egg-info/
+*.jks
+*.keystore
+.pytest_cache/
 
 # 打包输出
 dist/

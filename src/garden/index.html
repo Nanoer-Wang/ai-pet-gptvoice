@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>芽芽 · 桌面伙伴</title><link rel="stylesheet" href="garden.css"><link rel="stylesheet" href="perch.css"></head>
+<body>
+<main>
+<section id="scene">
+<header class="pywebview-drag-region">
+<button id="profile" aria-label="查看成长记录"><span class="badge">Lv.<b id="level">1</b></span><strong id="name">芽芽</strong><svg class="ico"><use href="#heart"/></svg><span id="bond">0</span></button>
+<div class="tools"><button id="outside" aria-label="回到桌面" title="回到桌面"><svg class="ico"><use href="#pat"/></svg></button><button id="sound" aria-label="朗读回复"><svg class="ico"><use href="#quiet"/></svg></button><button id="settings" aria-label="设置"><svg class="ico"><use href="#gear"/></svg></button></div>
+</header>
+<div id="orbit"></div><button id="quitPet" type="button" title="退出桌宠 (Ctrl+Q)" aria-label="退出桌宠">×</button><button id="exitChat" title="回到桌面" aria-label="回到桌面">×</button>
+<button id="bubble" aria-live="polite">来摸摸我的小脑袋吧！</button>
+<div class="theatre"><button id="pet" aria-label="摸摸小猫">
+<svg viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg" id="cat" role="img" aria-label="戴着小铃铛、头上长着嫩芽的奶油橘猫">
+<defs>
+<linearGradient id="fur" x2=".18" y2="1"><stop stop-color="#fffef6"/><stop offset=".72" stop-color="#fff8e8"/><stop offset="1" stop-color="#f9d5ae"/></linearGradient>
+<linearGradient id="orange" x2=".28" y2="1"><stop stop-color="#ffd18b"/><stop offset="1" stop-color="#ee9151"/></linearGradient>
+<linearGradient id="pupil" x2="0" y2="1"><stop stop-color="#34232a"/><stop offset=".68" stop-color="#543232"/><stop offset="1" stop-color="#ac5f37"/></linearGradient>
+<radialGradient id="pink"><stop stop-color="#ff9086"/><stop offset="1" stop-color="#ffafa3" stop-opacity=".12"/></radialGradient>
+<g id="bunEar"><path fill="url(#fur)" d="M75 95Q41 14 72 8Q101 3 112 73Z"/><path d="M82 78Q61 28 73 24Q85 20 96 70Z" fill="#ffa59d" stroke="none"/></g>
+<g id="dogEar"><path d="M113 69Q59 33 36 106C18 170 62 167 78 124L92 88Z" fill="#ae6744"/></g>
+<g id="ear"><path fill="url(#orange)" d="M63 114 Q51 39 72 37 Q88 34 126 76Z"/><path d="M72 90Q66 46 81 54L104 77Z" fill="#ffad9e" stroke="#bd7153" stroke-width="3"/></g>
+<g id="eye" stroke="none"><ellipse rx="17" ry="21" fill="url(#pupil)"/><ellipse cx="-5" cy="-9" rx="6.6" ry="6.3" fill="white"/><circle cx="7" cy="4" r="3.2" fill="#fff9ec"/><path d="M-7 13Q-1 17 4 14" stroke="#ffbd79" stroke-width="2.6"/></g>
+<g id="paw"><path fill="url(#fur)" d="M-15 -24C-29 -15 -23 16 -4 17Q14 19 16 2L14 -16"/><path d="M-10 15l1 -6M0 16l1 -5" stroke="#cd9063" stroke-width="2.4"/></g>
+</defs>
+<ellipse id="shadow" cx="164" cy="270" rx="110" ry="16" fill="#607534" opacity=".26"/>
+<g id="kitten" stroke="#713e32" stroke-width="4.7" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g id="tail"><path d="M208 244Q267 254 266 209C262 166 306 177 300 220Q294 285 206 263Z" fill="url(#orange)"/><path d="M266 205C264 171 299 177 300 210Q282 202 266 205" fill="#fff4dc"/><path d="M266 223l14 5M256 238l12 10" stroke="#cd6e43" stroke-width="7"/></g>
+<g id="body"><path d="M112 172Q73 210 88 250C99 274 223 274 232 250Q245 209 208 172Z" fill="url(#orange)"/>
+<ellipse cx="160" cy="235" rx="46" ry="30" fill="#fff8e7" stroke="none"/>
+<ellipse cx="103" cy="254" rx="23" ry="16" fill="url(#fur)"/><ellipse cx="217" cy="254" rx="23" ry="16" fill="url(#fur)"/>
+<path d="M104 179Q160 209 216 179L214 205Q162 229 106 205Z" fill="#56bda8"/>
+<g id="bell"><circle cx="160" cy="220" r="14" fill="#ffca4b" stroke-width="3.4"/><path d="M148 219h24M160 225v7" stroke-width="2.6"/><circle cx="160" cy="225" r="3" fill="#744027" stroke="none"/></g>
+<g transform="translate(131 254)"><g id="left"><use href="#paw"/></g></g><g transform="translate(189 254) scale(-1 1)"><g id="right"><use href="#paw"/></g></g>
+</g>
+<g id="head">
+<g id="sprout"><path d="M159 61Q162 34 174 25" stroke="#527344"/><path d="M165 40Q160 10 122 14Q130 42 165 40Z" fill="#a2cf58" stroke="#527344"/><path d="M167 37Q166 8 203 7Q197 36 167 37Z" fill="#c2e671" stroke="#527344"/></g>
+<g id="earL"><use href="#ear"/></g><g transform="translate(320) scale(-1 1)"><g id="earR"><use href="#ear"/></g></g>
+<path id="face" d="M160 53C101 50 71 73 61 111L48 126L58 129L45 144L55 146C55 184 99 202 160 202C221 202 265 184 265 146L275 144L262 129L272 126L259 111C249 73 219 50 160 53Z" fill="url(#fur)"/>
+<clipPath id="mask"><use href="#face"/></clipPath>
+<g clip-path="url(#mask)" stroke="none"><path fill="url(#orange)" d="M47 48L267 38L271 115Q194 114 170 79Q160 65 150 79Q115 118 52 114Z"/><path d="M119 46l9 34M97 54l10 28M205 50l-9 29" stroke="#dc7d46" stroke-width="9"/></g>
+
+<path d="M160 53C101 50 71 73 61 111M160 53C219 50 249 73 259 111"/>
+<g id="puppy"><use href="#dogEar"/><use href="#dogEar" transform="translate(320) scale(-1 1)"/></g>
+<g id="look">
+<g stroke="none" fill="url(#pink)"><ellipse cx="88" cy="156" rx="25" ry="14"/><ellipse cx="232" cy="156" rx="25" ry="14"/></g>
+<path d="M78 156l4 -5M88 157l4 -5M228 156l4 -5M238 157l4 -5" stroke="#f58e7d" stroke-width="2.6"/>
+<g id="eyes"><use href="#eye" x="109" y="131"/><use href="#eye" x="211" y="131"/></g>
+<path id="happy" d="M93 135Q108 112 125 135M195 135Q212 112 227 135"/><path id="sleepy" d="M94 133Q109 147 124 133M196 133Q211 147 226 133"/>
+<path id="tongue" d="M150 155Q152 179 160 177Q169 179 170 155" fill="#ff9190" stroke-width="3.3"/>
+<path d="M144 151Q151 161 160 150Q169 161 176 151" stroke-width="3.8"/>
+<path d="M155 142Q160 139 165 142Q166 145 160 148Q154 145 155 142" fill="#ac5b4a" stroke="none"/>
+</g>
+<path d="M67 149L37 145M69 159L42 167M253 149L283 145M251 159L278 167" stroke-width="3.3"/>
+<g id="wearBow" fill="#fa8d94" stroke-width="3.6" transform="translate(229 83) rotate(20)"><path d="M0 0Q-42 -36 -32 16Q-31 25 0 5Q35 29 34 10Q43 -36 0 0"/><circle r="10" fill="#ffe08a"/></g>
+<g id="wearStar" transform="translate(219 82) rotate(14)" fill="#ffe471" stroke-width="3"><path d="M0 -23L8 -6L25 -4L13 8L16 24L0 16L-17 24L-14 8L-25 -4L-8 -6Z"/></g>
+<g id="wearFlower" transform="translate(220 82)" stroke-width="3.4"><path d="M0 -11C-10 -38 -34 -17 -19 -6C-44 5 -16 31 -9 14C-3 39 20 28 15 10C44 11 28 -21 13 -10C18 -33 -5 -33 0 -11Z" fill="#fff8df"/><circle r="10" fill="#ffc147"/></g>
+</g></g>
+<g id="props">
+<g id="book" stroke="#70412f" stroke-width="4"><path d="M160 267L101 251L94 204Q133 204 160 221Q187 204 226 204L219 251Z" fill="#86bdaf"/><path d="M160 222V265M101 201Q128 199 160 217Q192 199 219 201" stroke="#fff6d9" fill="none"/></g>
+<g id="butterfly" transform="translate(70 77)" stroke="#8b5249" stroke-width="2.6" fill="#ffc65f"><path d="M0 0C-37 -44 -37 13 -15 5Q-20 27 0 9Q20 27 15 5C37 13 37 -44 0 0Z"/><path d="M0 9V-3L-4 -10M0 -3L4 -10"/></g>
+<g id="hugHeart"><use href="#heart" x="119" y="181" width="82" height="82"/></g>
+<path id="drops" fill="#98d5f7" stroke="#5186a5" stroke-width="2" d="M237 93Q218 121 237 121Q256 121 237 93M258 78Q244 98 258 98Q272 98 258 78"/>
+<text id="notesFx" x="240" y="75" font-size="50" fill="#7698d7" stroke="#fff" stroke-width="5" paint-order="stroke">♫</text>
+</g>
+<use id="snack" href="#fish" x="126" y="158" width="68" height="55"/>
+<use id="toy" href="#yarn" x="216" y="208" width="70" height="70"/>
+<g id="zzz" font-weight="bold" font-size="24" fill="#537696" stroke="white" stroke-width="4" paint-order="stroke"><text x="241" y="84">z</text><text x="256" y="62">Z</text><text x="275" y="35" font-size="30">Z</text></g>
+</svg></button><div id="fx"></div></div>
+</section>
+<section class="dock">
+<div class="stats"></div>
+<nav aria-label="照顾伙伴"></nav>
+</section>
+<section id="chat" hidden><div class="row"><b>聊天记录</b><button id="clear">清空</button><button id="fold" aria-label="收起"><svg class="ico"><use href="#down"/></svg></button></div><div id="log" role="log"></div></section>
+<form id="send"><button type="button" id="history" aria-label="聊天记录"><svg class="ico"><use href="#chatIcon"/></svg></button><input id="text" maxlength="2000" autocomplete="off" placeholder="和芽芽说点什么…" aria-label="聊天内容"><button id="mic" type="button" aria-label="语音输入"><svg class="ico"><use href="#micro"/></svg></button><button id="go" aria-label="发送"><svg class="ico"><use href="#arrow"/></svg></button></form>
+</main>
+<dialog id="prefs"><form id="options">
+<div class="row"><h2>伙伴设置</h2><button type="button" class="close" aria-label="关闭">×</button></div>
+<label>宠物名字<input id="nickname" maxlength="16" required></label>
+<label>希望它怎么称呼你<input id="owner" maxlength="16" placeholder="还没告诉它"></label>
+<label>陪伴方式<select id="mode"><option value="quiet">安静 · 只做动作</option><option value="natural">自然 · 偶尔问候</option><option value="lively">活泼 · 多互动</option><option value="focus">专注 · 收到角落</option></select></label>
+<label>性格<select id="temper"><option value="gentle">温柔慢热</option><option value="curious">好奇爱探索</option><option value="cheerful">元气满满</option></select></label>
+<div class="closet"><label>伙伴<select id="kind"><option value="cat">橘猫</option><option value="bunny">奶兔</option><option value="pup">小狗</option></select></label>
+<label>装扮<select id="wear"><option value="leaf">小芽</option><option value="bow">蝴蝶结</option><option value="star">星星</option><option value="flower">小花</option></select></label>
+<label>小屋<select id="room"><option value="garden">晴天</option><option value="dusk">落日</option><option value="night">月夜</option></select></label></div>
+<label class="switch">沿任务栏散步<input id="roam" type="checkbox"></label>
+<label class="switch">主动问候与约定回访<input id="care" type="checkbox"></label>
+<p>安静与专注时不主动说话。回访气泡隐藏具体内容，进小屋查看。</p>
+<button type="button" id="pair">设备接力　›</button>
+<label class="switch">深度思考<input id="thinking" type="checkbox"></label>
+<label class="switch">减少动画<input id="still" type="checkbox"></label>
+<details id="api"><summary>AI 对话设置</summary>
+<p>不填密钥也可以照顾伙伴。开启后，对话与相关记忆将发送给你选择的服务。</p>
+<label>API 密钥<input type="password" autocomplete="off" id="key" placeholder="填入自己的 API Key"></label>
+<label>基础地址<input type="url" id="endpoint" required></label>
+<label>模型名称<input id="model" required></label>
+<label class="switch" id="forgetBox">移除已保存的密钥<input type="checkbox" id="forget"></label></details>
+<button type="button" id="advanced" hidden>电脑高级功能 · 声音与插件</button>
+<p id="warning" role="alert"></p><button class="primary">保存设置</button>
+</form></dialog>
+<dialog id="growth"><div class="row"><h2>成长手记</h2><button class="close">×</button></div><div id="notes"></div></dialog>
+<dialog id="pairBox"><div class="row"><h2>设备接力</h2><button class="close">×</button></div>
+<p>两台设备连同一 Wi-Fi。接力包含最近 30 条消息、最多 80 条记忆、成长、日记与装扮。不会传输密钥或端点。</p>
+<div id="pcPair" hidden><label>本机局域网地址<select id="ipChoice"></select></label>
+<button class="primary" id="enablePair">开启一小时接力</button><output id="pin"></output>
+<p>仅在信任的网络开启。请勿向他人展示配对码。关闭接力或退出电脑程序即失效。</p></div>
+<div id="phonePair" hidden><label>电脑局域网地址<input id="ip" placeholder="192.168.1.20" inputmode="decimal"></label>
+<label>本次配对码<input id="code" maxlength="26" autocapitalize="characters" autocomplete="off"></label>
+<button class="primary" id="pull">从电脑接回</button><button class="primary" id="push">送到电脑</button>
+<label class="switch">配对后自动接力<input type="checkbox" id="autoPair"></label>
+<p>手机小屋打开期间每分钟检查更新。两边都有修改时请手动选择方向。配对码仅本次运行有效。</p></div>
+<p id="pairStatus" role="status"></p></dialog>
+<dialog id="editor"><form id="entryForm"><h2 id="editorTitle">添加约定</h2>
+<label>内容<input required id="fact" maxlength="160"></label>
+<label id="whenLabel">回访时间<input id="when" type="datetime-local"></label>
+<div class="row"><button type="button" class="close">取消</button><button>保存</button></div></form></dialog>
+<script src="art.js"></script><script src="garden.js"></script><script src="companion.js"></script>
+</body></html>

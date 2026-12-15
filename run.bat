@@ -1,5 +1,7 @@
 @echo off
 chcp 65001 >nul
+cd /d "%~dp0"
+set PYTHONUTF8=1
 title 🐾 AI 宠物
 
 echo 🐾 小宠正在苏醒…
@@ -10,7 +12,7 @@ if exist "venv\Scripts\activate.bat" (
     call venv\Scripts\activate.bat
 )
 
-python run.py
+python garden.py
 
 if %ERRORLEVEL% NEQ 0 (
     echo.

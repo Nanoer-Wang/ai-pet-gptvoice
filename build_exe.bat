@@ -1,5 +1,8 @@
 @echo off
 chcp 65001 >nul
+cd /d "%~dp0"
+set PYTHONUTF8=1
+if exist venv\Scripts\activate.bat call venv\Scripts\activate.bat
 title 🐾 AI 宠物 — 打包工具
 
 echo =============================================
@@ -24,14 +27,14 @@ python --version
 
 echo.
 echo [2/3] 安装所需依赖…
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 if %ERRORLEVEL% NEQ 0 (
-    echo ⚠️  部分依赖安装失败，尝试继续…
+    exit /b 1
 )
 
 echo.
 echo [3/3] 安装 PyInstaller…
-pip install pyinstaller
+python -m pip install pyinstaller
 if %ERRORLEVEL% NEQ 0 (
     echo ❌ PyInstaller 安装失败
     pause

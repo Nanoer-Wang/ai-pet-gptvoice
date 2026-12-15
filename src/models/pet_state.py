@@ -107,6 +107,8 @@ class PetState:
     pending_response: str = ""
     pending_memory_update: dict[str, Any] | None = None
     changed: bool = False
+    life: dict[str, Any] = field(default_factory=dict)
+    revision: str = ""
 
     @property
     def display_name(self) -> str:

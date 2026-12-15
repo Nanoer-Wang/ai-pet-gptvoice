@@ -4,6 +4,8 @@ import os
 import shutil
 import sys
 import time
+import tempfile
+from dotenv import dotenv_values
 from pathlib import Path
 from typing import Dict
 
@@ -64,16 +66,9 @@ def get_voice_dir() -> Path:
 
 def read_env_file(path: Path | None = None) -> Dict[str, str]:
     path = path or get_env_path()
-    values: Dict[str, str] = {}
     if not path.exists():
-        return values
-    for raw_line in path.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        values[key.strip()] = value.strip()
-    return values
+        return {}
+    return {k: v for k, v in dotenv_values(path, interpolate=False).items() if v is not None}
 
 
 def _seed_from_root_env_if_needed(values: Dict[str, str]) -> Dict[str, str]:
@@ -89,37 +84,25 @@ def write_env_file(values: Dict[str, str], path: Path | None = None) -> None:
     path = path or get_env_path()
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    ordered: list[str] = []
-    for key in CORE_ENV_KEYS:
-        if key in values and key not in ordered:
-            ordered.append(key)
-    for key in VOICE_ENV_KEYS:
-        if key in values and key not in ordered:
-            ordered.append(key)
+    def quote(value: str) -> str:
+        return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'"
 
-    lines: list[str] = []
-    for key in ordered:
-        lines.append(f"{key}={values[key]}")
-        if key == "PET_NAME":
-            lines.append("")
-            lines.append("# GPT-SoVITS / 语音配置")
-
-    extra_keys = sorted(k for k in values if k not in ordered)
-    if extra_keys:
-        lines.append("")
-        lines.append("# 其他高级配置")
-        for key in extra_keys:
-            lines.append(f"{key}={values[key]}")
-
-    path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    text = "".join(f"{key}={quote(value)}\n" for key, value in values.items())
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, encoding="utf-8", delete=False) as tmp:
+        tmp.write(text)
+    try:
+        os.replace(tmp.name, path)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
 
 
 def update_env(updates: Dict[str, str]) -> Dict[str, str]:
     values = _seed_from_root_env_if_needed(read_env_file())
     values.update({k: str(v) for k, v in updates.items() if v is not None})
     write_env_file(values)
-    for key, value in values.items():
-        os.environ[key] = value
+    for key, value in updates.items():
+        if value is not None:
+            os.environ[key] = str(value)
     return values
 
 

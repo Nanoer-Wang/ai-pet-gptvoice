@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import inspect
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
@@ -108,10 +109,14 @@ class SkillManager:
         if not callable(handler):
             return None
 
+        signature = inspect.signature(handler)
+        try:
+            signature.bind("", {})
+        except TypeError:
+            signature.bind("")
+            return lambda query, context: handler(query)
+
         def wrapped(query: str, context: dict[str, Any]) -> str:
-            try:
-                return handler(query, context)
-            except TypeError:
-                return handler(query)
+            return handler(query, context)
 
         return wrapped

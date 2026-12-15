@@ -1,5 +1,7 @@
 @echo off
 chcp 65001 >nul
+cd /d "%~dp0"
+set PYTHONUTF8=1
 title 🐾 AI 宠物 — 安装依赖
 
 echo =============================================
@@ -28,15 +30,15 @@ echo.
 echo [2/3] 配置虚拟环境…
 if not exist "venv\" (
     echo 创建虚拟环境…
-    python -m venv venv
+    python -m venv venv || exit /b 1
 )
-call venv\Scripts\activate.bat
+call venv\Scripts\activate.bat || exit /b 1
 
 REM ---------- 安装依赖 ----------
 echo.
 echo [3/3] 安装依赖…
-pip install -r requirements.txt
-pip install pyinstaller
+python -m pip install -r requirements.txt || exit /b 1
+python -m pip install pyinstaller || exit /b 1
 
 echo.
 echo ✅ 环境配置完成！

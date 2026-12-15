@@ -44,7 +44,7 @@ def reload_env():
         # 回退到项目根目录
         env_path = ROOT_DIR / ".env"
     if env_path.exists():
-        load_dotenv(env_path, override=True)
+        load_dotenv(env_path, override=False, interpolate=False)
 
 
 @dataclass
@@ -52,7 +52,7 @@ class LLMConfig:
     """LLM 连接配置"""
     api_key: str = ""
     api_base: str = "https://api.deepseek.com"
-    model_name: str = "deepseek-v4-flash"
+    model_name: str = "deepseek-flash"
     temperature: float = 0.8
     max_tokens: int = 512
     deepseek_thinking: str = "disabled"
@@ -60,9 +60,17 @@ class LLMConfig:
     def load_from_env(self):
         """从环境变量重新加载"""
         reload_env()
-        self.api_key = os.getenv("OPENAI_API_KEY", "")
-        self.api_base = os.getenv("OPENAI_API_BASE", "https://api.deepseek.com/v1")
-        self.model_name = os.getenv("LLM_MODEL_NAME", "deepseek-v4-flash")
+        self.api_key = (os.getenv("OPENAI_API_KEY") or os.getenv("DEEPSEEK_API_KEY", "")).strip()
+        self.api_base = os.getenv("OPENAI_API_BASE", "https://api.deepseek.com")
+        self.model_name = os.getenv("LLM_MODEL_NAME", "deepseek-flash")
+
+        self.api_base = self.api_base.strip().rstrip("/")
+        if self.api_base.endswith("/chat/completions"):
+            self.api_base = self.api_base.removesuffix("/chat/completions")
+        if self.api_base in {"https://api.deepseek.com", "https://api.deepseek.com/v1"}:
+            self.api_base = "https://api.deepseek.com"
+            if self.model_name in {"deepseek-v4-flash", "deepseek-v4-flash-vision-exp"}:
+                self.model_name = "deepseek-flash"
 
         thinking = os.getenv("DEEPSEEK_THINKING", "disabled").strip().lower()
         if thinking not in {"enabled", "disabled"}:

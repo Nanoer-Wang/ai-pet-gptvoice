@@ -6,8 +6,8 @@ from dataclasses import dataclass
 from src.models.pet_state import Memory, PetState
 
 
-_NAME_RE = r"([\w\u4e00-\u9fff]{1,12})"
-_INVALID_NAMES = {"什么", "啥", "谁", "哪位", "名字", "名称"}
+_NAME_RE = r"([\w\u4e00-\u9fff·-]{1,16})"
+_INVALID_NAMES = {"什么", "啥", "谁", "哪位", "名字", "名称", "什么名字", "什么呢", "啥名字", "起床", "什么呀", "什么啊"}
 
 
 @dataclass
@@ -18,12 +18,12 @@ class MemoryWriteResult:
 
 
 def extract_owner_name(text: str) -> str | None:
-    matches = _extract_names(text, [rf"(?:我叫|我是|叫我)\s*{_NAME_RE}"])
+    matches = _extract_names(text, [rf"^\s*(?:以后|请|你可以)?(?:我叫|叫我|称呼我为|我的名字是)\s*{_NAME_RE}[。！!]*$"])
     return matches[-1] if matches else None
 
 
 def extract_pet_name(text: str) -> str | None:
-    matches = _extract_names(text, [rf"(?:叫你|你叫|给你起名叫|以后你叫)\s*{_NAME_RE}"])
+    matches = _extract_names(text, [rf"^\s*(?:以后|我|以后我)?(?:叫你|你叫|给你起名叫|你就叫)\s*{_NAME_RE}[。！!]*$"])
     return matches[-1] if matches else None
 
 
@@ -84,6 +84,8 @@ def save_memory_with_policy(
         return save_pet_name_with_policy(state, pet_name)
 
     normalized = _normalize(content)
+    if normalized in getattr(state, "_archived_keys", set()):
+        return MemoryWriteResult("这条长期记忆已经有了，我不会重复保存。", [], [])
     for mem in state.long_term_memories:
         if _normalize(mem.content) == normalized:
             return MemoryWriteResult("这条长期记忆已经有了，我不会重复保存。", [], [])
@@ -100,9 +102,7 @@ def pending_confirmation_intent(text: str) -> str:
         return "yes"
     if cleaned in {_normalize(word) for word in no_words}:
         return "no"
-    if any(word in cleaned for word in ("确认更新", "更新吧", "改成")):
-        return "yes"
-    if any(word in cleaned for word in ("不更新", "别改", "不要改", "取消")):
+    if any(word in cleaned for word in ("不更新", "别改", "不要改", "不改", "不确认", "取消")):
         return "no"
     return ""
 
@@ -211,7 +211,7 @@ def _clean_name(name: str) -> str:
 def _extract_owner_fact(content: str) -> str | None:
     patterns = [
         rf"(?:主人的名字/称呼是|主人称呼已保存为|主人称呼是|主人名字是|主人叫|主人告诉我(?:他|她)?叫|主人说(?:他|她)?叫|用户说(?:他|她)?叫)\s*{_NAME_RE}",
-        rf"(?:我叫|我是|叫我)\s*{_NAME_RE}",
+        rf"^\s*(?:以后|请|你可以)?(?:我叫|叫我|称呼我为|我的名字是)\s*{_NAME_RE}[。！!]*$",
     ]
     names = _extract_names(content, patterns)
     return names[-1] if names else None

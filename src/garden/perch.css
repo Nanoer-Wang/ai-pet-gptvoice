@@ -1,0 +1,165 @@
+/* The desktop has no panel behind the character. */
+html,body{background:transparent}
+body.native{background:#141c27}
+#notes details{margin:12px 0}
+#notes details button{margin:5px 6px 0 0;padding:8px 11px;background:#e3f2e8;border-radius:14px;font-size:14px;color:#21694e}
+body.windows:not([data-view=home]) #shadow{display:none}
+body.windows:not([data-view=home]) #bubble{box-shadow:0 2px #be9675}
+body.phone[data-view=pet] .theatre{height:145px}
+body.phone[data-view=pet] #pet{width:155px}
+body.phone[data-view=pet] #bubble{bottom:136px}
+body[data-view=chat] main.talking #scene{display:block;flex:0 0 145px}
+body[data-view=chat] main.talking #pet{width:145px}
+#orbit,#exitChat,#outside,#puppy,#wearBow,#wearStar,#wearFlower,#props>*{display:none}
+body[data-kind=pup] #puppy,body[data-wear=star] #wearStar,body[data-wear=bow] #wearBow,body[data-wear=flower] #wearFlower{display:inline}
+body[data-kind=pup] :is(#earL,#earR),body[data-kind=bunny] #tail,body:not([data-wear=leaf]) #sprout{display:none}
+body[data-kind=bunny] #orange stop:first-child{stop-color:#ffefe3}
+body[data-kind=bunny] #orange stop:last-child{stop-color:#ffd0bf}
+body[data-kind=pup] #orange stop:first-child{stop-color:#fbc377}
+body[data-kind=pup] #orange stop:last-child{stop-color:#cf754a}
+body[data-room=dusk] #scene{background-image:linear-gradient(#ff99748a,#fbad3c27 60%,#c6848655),url(garden.png)}
+body[data-room=night] #scene{background-image:radial-gradient(circle at 80% 23%,#fff7bb 0 4%,transparent 4.4%),linear-gradient(#152654dc,#21386da8 65%,#092943ab),url(garden.png)}
+body[data-room=night] #scene:before{content:"✧　 ✦　　 ✧　　 ✦";position:absolute;color:#fff6bb;top:17%;left:9%;font-size:18px}
+body:not([data-view=home]) main{min-height:0;background:none;box-shadow:none;overflow:hidden}
+body:not([data-view=home]) #scene{background:none}
+body:not([data-view=home]) :is(.dock,header,#scene:before),body:not([data-view=home],[data-view=chat]) #send{display:none}
+body:not([data-view=home]) .theatre{inset:auto 0 -6px;height:176px;pointer-events:none}
+body:not([data-view=home]) #pet{width:188px;pointer-events:auto;touch-action:none;outline-offset:-10px}
+body:not([data-view=home]) #pet svg{filter:none}
+body:not([data-view=home]) #shadow{opacity:.14}
+body:not([data-view=home]) #bubble{display:none}
+body[data-view=pet].speaking #bubble{display:block;font-size:13px;position:absolute;top:auto;bottom:170px;translate:-50% 0;padding:7px 10px;border-radius:15px;line-height:1.35;max-width:96%;max-height:60px}
+body[data-view=pet] #bubble:after{height:10px;width:10px;bottom:-6px}
+body[data-view=mini] .theatre{height:76px;bottom:-3px}
+body[data-view=mini] #pet{width:80px}
+body[data-view=menu] #orbit{display:block;position:absolute;inset:0;pointer-events:none;z-index:3}
+body[data-view=menu] .theatre{bottom:23px}
+#orbit button{pointer-events:auto;position:absolute;display:flex;flex-direction:column;font-size:12px;gap:2px;min-width:56px;min-height:54px;padding:5px 9px;background:#fffdf2;border:1.5px solid #f6dcc1;border-radius:20px;box-shadow:0 2px 0 #c69665;translate:-50% -50%;animation:bloom .2s ease both}
+#orbit button:hover{background:#fcf2cd}
+#orbit button .ico{width:26px;height:26px}
+#orbit button:nth-child(1){left:50%;top:17%;background:#ddf6e9}
+#orbit button:nth-child(2){left:27%;top:23%}
+#orbit button:nth-child(3){left:73%;top:23%}
+#orbit button:nth-child(4){left:13%;top:43%}
+#orbit button:nth-child(5){left:87%;top:43%}
+#orbit button:nth-child(6){left:12%;top:65%}
+#orbit button:nth-child(7){left:88%;top:65%}
+#orbit button:nth-child(8){left:20%;top:87%;min-height:30px}
+#orbit button:nth-child(9){left:80%;top:87%;min-height:30px}
+#quitPet{display:none}
+body.windows[data-view=pet] #quitPet{display:flex;position:absolute;right:10px;top:68px;width:26px;height:26px;z-index:4;border:1px solid #e6b790;background:#fff9ea;color:#8f5143;border-radius:50%;font-size:19px;line-height:1}
+#orbit button[data-command=quit]{background:#fff0e9;color:#963e33;border-color:#f3cbb5}
+#orbit button:nth-child(11){left:88%;top:12%;min-height:30px}
+body.windows[data-view=pet] #quitPet:hover,#orbit button[data-command=quit]:hover{background:#ffcfc6}
+#orbit button:nth-child(10){left:50%;top:94%;min-height:26px}
+body[data-view=chat] #scene{min-height:142px;flex:0 0 142px}
+body[data-view=chat] .theatre{height:132px;bottom:14px}
+body[data-view=chat] #chat{border-radius:21px 21px 0 0;padding:7px 14px 10px}
+body[data-view=chat] #send{background:white;margin:0;border-radius:0 0 21px 21px;padding:7px 10px;box-shadow:none}
+body[data-view=chat] #exitChat{display:flex;position:absolute;right:12px;top:56px;background:var(--milk);font-size:24px;border-radius:50%;width:32px;height:32px;z-index:3}
+body[data-view=home]:is(.windows,.phone) #outside{display:flex}
+body.windows[data-view=home] main{border-radius:24px;box-shadow:none}
+body.windows header{cursor:grab}
+body.phone #roam,body.phone label:has(#roam){display:none}
+body.phone[data-view=home] header{padding-inline:3%}
+header .tools{gap:5px}
+#profile{flex-shrink:1}
+header .tools{flex-shrink:0}
+header .tools #outside{width:auto;min-width:68px;padding:0 9px;border-radius:22px;font-size:13px;gap:3px}
+#outside .ico{width:22px;height:22px}
+@media(max-width:355px){
+ header .tools #outside{min-width:42px;padding:0 5px;font-size:12px}
+ #outside .ico{display:none}
+ #profile{padding-right:6px;gap:3px}
+}
+#pair,#advanced{padding:9px 0;color:#23735d;font-size:15px}
+select{font:inherit;width:100%;padding:10px 4px;border:1px solid #dddbcc;background:white;border-radius:12px;color:#523e34;margin-top:5px}
+.closet{display:flex;gap:9px}
+.closet label{flex:1;min-width:0;margin:0}
+#pin{display:block;font:600 16px monospace;letter-spacing:1px;white-space:pre-line;overflow-wrap:anywhere;padding:10px 0;user-select:text}
+#pairBox .primary,#notes .primary{margin-top:10px}
+#notes .line{display:flex;gap:6px;align-items:center;font-size:14px;padding:10px 0;border-bottom:1px dashed #e4d8c4}
+.line span{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.line button,#editor button{font-size:14px;flex:none;color:#28634f;background:#e4f2e6;padding:7px 9px;border-radius:14px}
+#notes h3{font-size:16px;display:flex;justify-content:space-between;align-items:center;margin:18px 0 2px}
+#notes h3 button{font-size:14px;color:#26755e}
+#notes .meta{font-size:13px;color:#855d42}
+#notes .memory{max-height:198px;overflow:auto}
+@keyframes bloom{from{opacity:0;transform:scale(.6)}}
+/* The character's rig animates independently of native window position. */
+#kitten,#body,#left,#right,#tail,#head,#eyes,#sprout,#tongue,#look{animation-fill-mode:both}
+#body{transform-origin:160px 266px}
+#pet:is(.nap,.rest,.yawn,.shy,.purr,.hug,.celebrate,.wash,.tumble,.roll,.stretch,.belly) #eyes{display:none}
+#pet:is(.nap,.rest,.yawn,.wash,.stretch) #sleepy,#pet:is(.purr,.shy,.hug,.celebrate,.tumble,.roll,.belly) #happy,#pet:is(.yawn,.wash,.lick,.celebrate) #tongue,.nap #zzz{display:inline}
+#pet.read #book,#pet.chase #butterfly,#pet.hug #hugHeart,#pet.startled #drops,#pet.music #notesFx{display:inline}
+#pet:is(.walk,.run,.chase,.creep) #left{animation:step .62s ease-in-out infinite}
+#pet:is(.walk,.run,.chase,.creep) #right{animation:step .62s ease-in-out -.31s infinite}
+#pet.walk #kitten{animation:amble .62s linear infinite}
+#pet.run #kitten{animation:amble .32s linear infinite}
+#pet.run :is(#left,#right){animation-duration:.32s}
+#pet.creep #kitten{animation:crawl 1.45s ease-in-out infinite alternate}
+#pet:is(.drag,.jump,.startled) #left{animation:dangle .42s ease-in-out alternate infinite}
+#pet:is(.drag,.jump,.startled) #right{animation:dangle .42s ease-in-out alternate-reverse infinite}
+#pet.drag #kitten{transform-origin:160px 47px;animation:swing .58s ease-in-out alternate infinite}
+#pet.drag #tail{animation-duration:.35s}
+#pet.jump #kitten{animation:jump .85s ease-in-out 2}
+#pet.startled #kitten{animation:jump .65s ease-in-out}
+#pet.startled #drops{animation:rise 1.1s ease-out both}
+#pet.land #kitten{animation:squash .52s ease-out}
+#pet.roll #kitten{transform-origin:160px 158px;animation:roll 1.8s ease-in-out}
+#pet.tumble #kitten{animation:wobble .7s ease-out 3}
+#pet.belly #kitten{transform-origin:160px 154px;animation:belly 3s ease both}
+#pet.turn #kitten{animation:turn 2s ease-in-out}
+#pet.hug #left,#pet.shy #left{transform:rotate(-49deg) translateY(-16px)}
+#pet.hug #right,#pet.shy #right{transform:rotate(-49deg) translateY(-16px)}
+#pet.hug #hugHeart{transform-origin:160px 218px;animation:beat .8s ease-in-out infinite}
+#pet.shy #head{animation:nuzzle 2.5s ease infinite}
+#pet.nap #kitten{animation:curl 4s ease-in-out infinite alternate}
+#pet.rest #kitten{transform:scale(1.06,.73)}
+#pet.stretch #kitten{animation:stretch 3s ease-in-out}
+#pet.yawn #head{animation:yawn 3.4s ease-in-out}
+#pet.yawn #tongue{transform-origin:160px 151px;animation:open 3.4s ease-in-out}
+#pet.purr #head{animation:nuzzle 1.9s ease infinite}
+#pet.purr #tail{animation-duration:.62s}
+#pet:is(.wash,.lick) #left{animation:wash 1.25s ease-in-out infinite}
+#pet:is(.wash,.lick) #head{animation:lick 1.25s ease-in-out infinite}
+#pet.lick #tongue{animation:mouth .35s ease-in-out alternate infinite;transform-origin:160px 150px}
+#pet.sniff #look{animation:sniff .6s infinite alternate}
+#pet.peek #head{animation:peek 3s ease-in-out}
+#pet.peek #earL{animation:flick 1s infinite}
+#pet.read #head{transform:translateY(9px);animation:none}
+#pet.read #look{animation:read 2s steps(4) infinite}
+#pet.chase #butterfly{animation:flutter 3s ease-in-out infinite}
+#pet.chase #head{animation:peek 3s ease-in-out infinite}
+#pet.music #head{animation:groove .68s ease-in-out infinite alternate}
+#pet.music #notesFx{animation:rise 1.6s infinite}
+#pet.celebrate #kitten{animation:jump .56s ease 4}
+#pet.celebrate :is(#left,#right){transform:rotate(128deg)}
+#pet.sad #head{animation:none;transform:translateY(11px) rotate(-8deg)}
+#pet.sad #earL,#pet.sad #earR{animation:none;transform:rotate(-19deg)}
+#pet.sad #eyes{transform-origin:160px 128px;animation:none;transform:scaleY(.75)}
+#pet.scratch #right{animation:scratch .42s alternate infinite}
+#pet.scratch #head{animation:none;transform:rotate(9deg)}
+@keyframes step{40%{transform:rotate(34deg) translateY(-14px)}90%{transform:rotate(-10deg)}}
+@keyframes amble{25%{transform:translateY(-6px) rotate(3deg)}75%{transform:translateY(-6px) rotate(-3deg)}}
+@keyframes crawl{from{transform:translateX(-9px) scaleY(.67)}to{transform:translateX(9px) scaleY(.73)}}
+@keyframes swing{from{transform:translateY(-4px) rotate(-7deg)}to{transform:translateY(2px) rotate(7deg)}}
+@keyframes dangle{from{transform:rotate(-8deg) translateY(8px)}to{transform:rotate(48deg) translateY(6px)}}
+@keyframes squash{30%{transform:scale(1.12,.75)}65%{transform:scale(.97,1.05)}}
+@keyframes roll{50%{transform:translateY(-10px) rotate(180deg)}100%{transform:rotate(360deg)}}
+@keyframes wobble{25%{transform:rotate(-11deg) scaleY(.92)}75%{transform:rotate(11deg)}}
+@keyframes belly{20%,80%{transform:rotate(171deg) translateY(-10px) scale(.94)}}
+@keyframes turn{40%,64%{transform:scaleX(-1)}}
+@keyframes beat{50%{transform:scale(1.16)}}
+@keyframes stretch{27%{transform:scale(1.1,.7)}67%{transform:scale(.94,1.07)}}
+@keyframes yawn{42%,64%{transform:rotate(6deg) translateY(-8px)}}
+@keyframes open{0%,100%{transform:scaleY(0)}50%{transform:scale(1.24,1.38)}}
+@keyframes wash{40%,70%{transform:translate(7px,-49px) rotate(-46deg)}}
+@keyframes lick{45%,70%{transform:translateY(14px) rotate(-8deg)}}
+@keyframes sniff{to{transform:translateY(7px) scaleY(.97)}}
+@keyframes peek{26%{transform:rotate(-10deg)}73%{transform:rotate(9deg)}}
+@keyframes read{0%,100%{transform:translate(-7px,7px)}70%{transform:translate(6px,7px)}}
+@keyframes flutter{0%,100%{transform:translate(55px,66px) rotate(-14deg)}50%{transform:translate(252px,49px) rotate(18deg)}}
+@keyframes groove{from{transform:rotate(-8deg) translateY(3px)}to{transform:rotate(8deg) translateY(6px)}}
+@keyframes scratch{from{transform:translate(-24px,-39px) rotate(65deg)}to{transform:translate(-29px,-48px) rotate(95deg)}}
+body.still *{animation:none!important;transition:none!important}

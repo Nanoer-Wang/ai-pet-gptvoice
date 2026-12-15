@@ -7,6 +7,7 @@ import os
 import random
 import shutil
 import threading
+import tempfile
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog
 
@@ -61,6 +62,7 @@ class PetApp(ctk.CTk):
         )
 
         self._build_pet_window()
+        self._mode_colors = {k: self.reasoning_btn.cget(k) for k in ("fg_color", "hover_color")}
         self._refresh_reasoning_buttons()
         self._refresh_display()
         self._schedule_tick()
@@ -92,23 +94,23 @@ class PetApp(ctk.CTk):
             if enabled:
                 self.reasoning_btn.configure(text=text, fg_color=fg_color, hover_color=hover_color)
             else:
-                self.reasoning_btn.configure(text=text)
+                self.reasoning_btn.configure(text=text, **self._mode_colors)
 
         if self.chat_reasoning_btn and self.chat_reasoning_btn.winfo_exists():
             if enabled:
                 self.chat_reasoning_btn.configure(text=text, fg_color=fg_color, hover_color=hover_color)
             else:
-                self.chat_reasoning_btn.configure(text=text)
+                self.chat_reasoning_btn.configure(text=text, **self._mode_colors)
 
     def _build_pet_window(self) -> None:
         self.title("AI 桌面宠物")
         self.window_width = 270
-        self.window_height = 470
+        self.window_height = 640
         self.window_target_x = 80
         self.window_target_y = 120
         self.geometry(f"{self.window_width}x{self.window_height}+{-self.window_width - 60}+{self.window_target_y}")
-        self.minsize(self.window_width, self.window_height)
-        self.resizable(False, False)
+        self.minsize(self.window_width, 580)
+        self.resizable(True, True)
         self.attributes("-topmost", True)
         # 无边框窗口需要自己提供退出按钮。
         self.overrideredirect(True)
@@ -307,7 +309,7 @@ class PetApp(ctk.CTk):
         return f"我在这里，{self.brain.state.owner_display_name}。点击“开始语音交互”后可以直接和我连续说话。"
 
     def _on_user_message(self, text: str) -> None:
-        if self.chat_panel:
+        if self.chat_panel and self.chat_panel.winfo_exists():
             self.chat_panel.add_message("user", text)
 
         def do_chat() -> None:
@@ -316,7 +318,8 @@ class PetApp(ctk.CTk):
             except Exception as exc:
                 traceback.print_exc()
                 reply = f"我刚刚有点卡住了：{type(exc).__name__}"
-            self.after(0, lambda: self._on_reply(reply))
+            if self._running:
+                self.after(0, lambda: self._on_reply(reply))
 
         self._set_status("宠物正在思考...")
         self.pet_display.animate("talk")
@@ -327,13 +330,15 @@ class PetApp(ctk.CTk):
         self.after(0, lambda: self._handle_voice_text(text))
 
     def _handle_voice_text(self, text: str) -> None:
+        if not self.voice.running:
+            return
         self._open_chat()
         self._show_bubble(f"我听到啦：{text[:36]}", auto_hide_ms=4500)
         self._set_status(f"识别到：{text[:24]}")
         self._on_user_message(text)
 
     def _on_reply(self, reply: str) -> None:
-        if self.chat_panel:
+        if self.chat_panel and self.chat_panel.winfo_exists():
             self.chat_panel.set_pet_name(self.brain.state.display_name)
             self.chat_panel.add_message("pet", reply)
             self.chat_panel.on_response_ready()
@@ -361,8 +366,7 @@ class PetApp(ctk.CTk):
         self._pet_says("我眯一小会儿，醒来继续黏着主人。", animation="sleep", maybe_speak=False)
 
     def _action_pet(self) -> None:
-        self.brain.state.record_interaction(intimacy=1.2, trust=0.6, exp=4)
-        self.brain.save()
+        self.brain.pet()
         text = random.choice(
             [
                 "呜哇，被主人摸摸头了！",
@@ -390,7 +394,7 @@ class PetApp(ctk.CTk):
             return
 
         self._open_chat()
-        if self.chat_panel:
+        if self.chat_panel and self.chat_panel.winfo_exists():
             self.chat_panel.add_message(
                 "pet",
                 "语音交互已开启。你现在可以直接说话；结束时点击“结束语音交互”。",
@@ -657,23 +661,29 @@ class PetApp(ctk.CTk):
         target = target_root / source.name
         target_root_resolved = target_root.resolve()
         target_resolved = target.resolve()
-        copied = False
-
-        if source != target_resolved:
+        if source == target_resolved:
+            return self._skill_names_for_target(self.brain.reload_skills(), target)
+        if (target.is_symlink() or not target_resolved.is_relative_to(target_root_resolved)
+                or target_root_resolved.is_relative_to(source)):
+            raise RuntimeError("请选择独立的插件目录")
+        with tempfile.TemporaryDirectory(dir=target_root.parent) as folder:
+            stage, backup = Path(folder) / "new", Path(folder) / "old"
+            shutil.copytree(source, stage)
             if target.exists():
-                if not target_resolved.is_relative_to(target_root_resolved):
-                    raise RuntimeError("目标路径不在 skills 目录内")
-                shutil.rmtree(target)
-            shutil.copytree(source, target)
-            copied = True
-
-        skills = self.brain.reload_skills()
-        loaded_names = self._skill_names_for_target(skills, target)
-        if not loaded_names:
-            if copied and target.exists() and target_resolved.is_relative_to(target_root_resolved):
-                shutil.rmtree(target)
-            raise RuntimeError("已复制文件夹，但没有被识别为可用 skill")
-        return loaded_names
+                target.rename(backup)
+            try:
+                stage.rename(target)
+                loaded = self._skill_names_for_target(self.brain.reload_skills(), target)
+                if not loaded:
+                    raise RuntimeError("插件加载失败，已恢复原来的版本")
+                return loaded
+            except Exception:
+                if target.exists():
+                    target.rename(Path(folder) / "rejected")
+                if backup.exists():
+                    backup.rename(target)
+                self.brain.reload_skills()
+                raise
 
     @staticmethod
     def _looks_like_skill_dir(path: Path) -> bool:

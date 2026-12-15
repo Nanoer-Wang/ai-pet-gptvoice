@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+from contextlib import contextmanager, closing
 import sqlite3
 from pathlib import Path
 
@@ -12,11 +13,32 @@ from src.models.pet_state import Memory, MemoryKind, PetState
 class PetMemoryStore:
     def __init__(self, db_path: Path | None = None):
         self.db_path = db_path or (config.pet.save_dir / "pet_data.db")
+        self._active = None
         self._init_db()
+
+    @contextmanager
+    def transaction(self):
+        # A turn owns its store. All nested writes share its transaction.
+        if self._active is not None:
+            yield self._active
+            return
+        with closing(sqlite3.connect(str(self.db_path))) as conn, conn:
+            self._active = conn
+            try:
+                yield conn
+            finally:
+                self._active = None
+
+    def archive_keys(self) -> set[str]:
+        from src.memory_policy import _normalize
+        with self.transaction() as conn:
+            return {_normalize(row[0]) for row in conn.execute(
+                "SELECT content FROM memories WHERE kind = ?", (MemoryKind.LONG_TERM.value,)
+            )}
 
     def _init_db(self) -> None:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(str(self.db_path)) as conn:
+        with self.transaction() as conn:
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS pet_state (
@@ -50,7 +72,6 @@ class PetMemoryStore:
             )
             self._ensure_column(conn, "memories", "kind", "TEXT DEFAULT 'short_term'")
             self._ensure_column(conn, "memories", "metadata_json", "TEXT DEFAULT '{}'")
-            conn.commit()
 
     @staticmethod
     def _ensure_column(conn: sqlite3.Connection, table: str, column: str, definition: str) -> None:
@@ -59,18 +80,17 @@ class PetMemoryStore:
             conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
 
     def save_pet_state(self, state: PetState) -> None:
-        with sqlite3.connect(str(self.db_path)) as conn:
+        with self.transaction() as conn:
             conn.execute(
                 """
                 INSERT OR REPLACE INTO pet_state (id, name, state_json, updated_at)
                 VALUES (1, ?, ?, ?)
                 """,
-                (state.display_name, state.to_json(), dt.datetime.now().isoformat()),
+                (state.display_name, json.dumps({**state.to_dict(), "conversation_history": []}, ensure_ascii=False), dt.datetime.now().isoformat()),
             )
-            conn.commit()
 
     def load_pet_state(self) -> PetState | None:
-        with sqlite3.connect(str(self.db_path)) as conn:
+        with self.transaction() as conn:
             row = conn.execute("SELECT state_json FROM pet_state WHERE id = 1").fetchone()
         if not row:
             return None
@@ -80,7 +100,7 @@ class PetMemoryStore:
             return None
 
     def save_memory(self, memory: Memory) -> int:
-        with sqlite3.connect(str(self.db_path)) as conn:
+        with self.transaction() as conn:
             cur = conn.execute(
                 """
                 INSERT INTO memories (content, timestamp, importance, category, kind, metadata_json)
@@ -95,7 +115,6 @@ class PetMemoryStore:
                     json.dumps(memory.metadata, ensure_ascii=False),
                 ),
             )
-            conn.commit()
             memory.id = int(cur.lastrowid or 0)
             return memory.id
 
@@ -112,9 +131,8 @@ class PetMemoryStore:
         if not ids:
             return
         placeholders = ",".join("?" for _ in ids)
-        with sqlite3.connect(str(self.db_path)) as conn:
+        with self.transaction() as conn:
             conn.execute(f"DELETE FROM memories WHERE id IN ({placeholders})", ids)
-            conn.commit()
 
     def get_memories(self, kind: MemoryKind | None = None, limit: int = 20) -> list[Memory]:
         params: list[object] = []
@@ -123,7 +141,7 @@ class PetMemoryStore:
             where = "WHERE kind = ?"
             params.append(kind.value)
         params.append(limit)
-        with sqlite3.connect(str(self.db_path)) as conn:
+        with self.transaction() as conn:
             rows = conn.execute(
                 f"""
                 SELECT id, content, timestamp, importance, category, kind, metadata_json
@@ -139,7 +157,7 @@ class PetMemoryStore:
         return self.get_memories(MemoryKind.LONG_TERM, limit)
 
     def get_recent_memories(self, limit: int = 10) -> list[Memory]:
-        with sqlite3.connect(str(self.db_path)) as conn:
+        with self.transaction() as conn:
             rows = conn.execute(
                 """
                 SELECT id, content, timestamp, importance, category, kind, metadata_json
@@ -169,15 +187,14 @@ class PetMemoryStore:
         )
 
     def save_chat(self, role: str, content: str) -> None:
-        with sqlite3.connect(str(self.db_path)) as conn:
+        with self.transaction() as conn:
             conn.execute(
                 "INSERT INTO chat_history (role, content, timestamp) VALUES (?, ?, ?)",
                 (role, content, dt.datetime.now().isoformat()),
             )
-            conn.commit()
 
     def get_chat_history(self, limit: int = 30) -> list[dict[str, str]]:
-        with sqlite3.connect(str(self.db_path)) as conn:
+        with self.transaction() as conn:
             rows = conn.execute(
                 "SELECT role, content FROM chat_history ORDER BY id DESC LIMIT ?",
                 (limit,),
@@ -185,9 +202,8 @@ class PetMemoryStore:
         return [{"role": role, "content": content} for role, content in reversed(rows)]
 
     def clear_chat_history(self) -> None:
-        with sqlite3.connect(str(self.db_path)) as conn:
+        with self.transaction() as conn:
             conn.execute("DELETE FROM chat_history")
-            conn.commit()
 
     def promote_short_term(self, state: PetState) -> None:
         promoted: list[Memory] = []

@@ -11,22 +11,22 @@ from pathlib import Path
 block_cipher = None
 
 a = Analysis(
-    ['run.py'],
+    ['garden.py'],
     pathex=[],
     binaries=[],
     datas=[
         # (.env 模板, 目标路径) — 程序首次运行会创建实际的 .env
         ('.env.example', '.'),
+        ('src/garden', 'src/garden'),
     ],
     hiddenimports=[
         # LangChain
         'langchain',
-        'langchain_community',
-        'langchain_community.chat_models',
+        'webview.platforms.edgechromium',
         'langchain_core',
         'langchain_core.prompts',
         'langchain_core.messages',
-        'langchain.schema',
+        'webview.platforms.winforms',
         # LangGraph
         'langgraph',
         'langgraph.graph',
@@ -57,6 +57,7 @@ a = Analysis(
         'tkinter.test',
         'unittest',
         'pytest',
+        'playwright',
         'pip',
         'setuptools',
         'wheel',
@@ -90,5 +91,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon='icon.ico' if Path('icon.ico').exists() else None,
+    icon='src/garden/pet.ico',
 )
